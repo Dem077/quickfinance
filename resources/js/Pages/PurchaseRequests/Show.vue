@@ -729,12 +729,12 @@ const openPurchaseOrder = (order) => {
         <Teleport to="body">
             <div
                 v-if="showPurchaseOrders"
-                class="fixed inset-0 z-[300] flex items-start justify-center overflow-y-auto p-4 pt-12"
+                class="fixed inset-0 z-[300] flex items-start justify-center p-4 pt-12"
                 role="dialog"
                 aria-modal="true"
             >
                 <div class="absolute inset-0 bg-black/40 backdrop-blur-sm dark:bg-black/60" @click="showPurchaseOrders = false" />
-                <div class="relative w-full max-w-4xl space-y-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface-elevated">
+                <div class="relative flex max-h-full w-full max-w-4xl flex-col space-y-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface-elevated">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Purchase orders</h3>
@@ -752,7 +752,7 @@ const openPurchaseOrder = (order) => {
                     </p>
                     <div
                         v-else
-                        class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                        class="-mx-1 grid min-h-0 grid-cols-1 gap-3 overflow-y-auto p-1 sm:grid-cols-2"
                     >
                         <article
                             v-for="order in purchaseOrders"
