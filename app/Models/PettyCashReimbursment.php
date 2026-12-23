@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PettyCashStatus;
+use App\Models\Concerns\TracksStatusTat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class PettyCashReimbursment extends Model
 {
+    use TracksStatusTat;
+
     public const GENERATE_FORM_NO_OPTION = '__generate_new__';
 
     protected $fillable = [

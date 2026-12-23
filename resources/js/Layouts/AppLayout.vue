@@ -127,6 +127,7 @@ const navGroups = computed(() =>
             items: [
                 { label: 'Users', href: route('app.users.index'), icon: icon.user, show: can('view_any_user'), match: (url) => url.startsWith('/app/users') },
                 { label: 'Roles', href: route('app.roles.index'), icon: icon.role, show: can('view_any_role'), match: (url) => url.startsWith('/app/roles') },
+                { label: 'TAT & Holidays', href: route('app.tat.index'), icon: icon.history, show: can('update_tat::setting'), match: (url) => url.startsWith('/app/tat') },
                 { label: 'Profile', href: route('app.profile'), icon: icon.profile, show: true, match: (url) => url.startsWith('/app/profile') },
             ].filter((item) => item.show),
         },

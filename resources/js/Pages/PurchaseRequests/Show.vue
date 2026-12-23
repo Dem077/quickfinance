@@ -1,5 +1,7 @@
 <script setup>
 import AppLayout from '../../Layouts/AppLayout.vue';
+import UiStatusTimeline from '../../Components/UiStatusTimeline.vue';
+import UiTatBadge from '../../Components/UiTatBadge.vue';
 import UiAuditLink from '../../Components/UiAuditLink.vue';
 import UiDateInput from '../../Components/UiDateInput.vue';
 import UiSearchableMultiSelect from '../../Components/UiSearchableMultiSelect.vue';
@@ -327,6 +329,7 @@ const openPurchaseOrder = (order) => {
                 <div class="min-w-0 space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <span :class="badgeClass">{{ record.status_label }}</span>
+                        <UiTatBadge :tat="record.tat" />
                         <UiAuditLink
                             v-if="actions.audit"
                             :href="route('app.purchase-requests.audit', record.id)"
@@ -718,6 +721,8 @@ const openPurchaseOrder = (order) => {
                     </table>
                 </div>
             </section>
+
+            <UiStatusTimeline :periods="record.timeline" />
         </div>
 
         <!-- Purchase orders modal -->

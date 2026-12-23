@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -117,7 +118,7 @@ class PettyCashReimbursmentController extends Controller
         ];
 
         $records = $baseQuery()
-            ->with(['user.department.user', 'pettyCashReimbursmentDetails'])
+            ->with(['user.department.user', 'pettyCashReimbursmentDetails', 'currentStatusPeriod'])
             ->withSum('pettyCashReimbursmentDetails as details_total', 'amount')
             ->withCount('pettyCashReimbursmentDetails as details_count')
             ->when($tab !== 'all', fn (Builder $query) => $query->where('status', $tab))
@@ -195,6 +196,8 @@ class PettyCashReimbursmentController extends Controller
         $this->ensureInScopedQuery($request, $pettyCashReimbursment);
 
         $pettyCashReimbursment->load([
+            'currentStatusPeriod',
+            'statusPeriods',
             'user.department.user',
             'VerifiedBy',
             'ApprovedBy',
@@ -513,7 +516,7 @@ class PettyCashReimbursmentController extends Controller
 
             if ($fromPr) {
                 if (empty($row['po_id']) || empty($row['item_id'])) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         "details.{$index}.po_id" => 'PO and item are required when the line is from a PR.',
                     ]);
                 }
@@ -533,7 +536,7 @@ class PettyCashReimbursmentController extends Controller
             }
 
             if (blank($row['details'] ?? null)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     "details.{$index}.details" => 'Description is required when the line is not from a PR.',
                 ]);
             }
@@ -571,7 +574,7 @@ class PettyCashReimbursmentController extends Controller
 
         if ($fromPr) {
             if (empty($data['po_id']) || empty($data['item_id'])) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'po_id' => 'PO and item are required when the line is from a PR.',
                 ]);
             }
@@ -589,7 +592,7 @@ class PettyCashReimbursmentController extends Controller
         }
 
         if (blank($data['details'] ?? null)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'details' => 'Description is required when the line is not from a PR.',
             ]);
         }
@@ -788,6 +791,7 @@ class PettyCashReimbursmentController extends Controller
             'total_amount' => (float) ($record->details_total ?? $record->pettyCashReimbursmentDetails->sum('amount')),
             'status' => $record->status->value,
             'status_label' => $record->status->getLabel(),
+            'tat' => $record->tatSummary(),
             'actions' => [
                 'edit' => $actions['update'],
                 'submit' => $actions['submit'],
@@ -809,6 +813,8 @@ class PettyCashReimbursmentController extends Controller
             'date' => (string) $record->date,
             'status' => $record->status->value,
             'status_label' => $record->status->getLabel(),
+            'tat' => $record->tatSummary(),
+            'timeline' => $record->statusTimeline(),
             'requested_by' => $record->user?->name,
             'department' => $record->user?->department?->name,
             'pv_numbers' => $this->formatPvNumbers($record->pv_number),

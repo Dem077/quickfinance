@@ -6,6 +6,7 @@ use App\Enums\PurchaseOrderStatus;
 use App\Enums\PurchaseRequestsStatus;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\ScopesPurchaseRequests;
+use App\Models\Concerns\TracksStatusTat;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ class PurchaseRequests extends Model
 {
     use LogsModelActivity;
     use ScopesPurchaseRequests;
+    use TracksStatusTat;
 
     protected $fillable = [
         'pr_no',

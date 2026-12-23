@@ -146,6 +146,10 @@ class PermissionCatalog
             'label' => 'Roles',
             'prefixes' => self::CRUD_PREFIXES,
         ],
+        'tat::setting' => [
+            'label' => 'TAT & holidays',
+            'prefixes' => ['update'],
+        ],
     ];
 
     /**
