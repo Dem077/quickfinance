@@ -20,6 +20,8 @@ class PinnedTabs
 
     public const EMAILS = 'emails';
 
+    public const TAT_REPORT = 'tat_report';
+
     /**
      * @return list<string>
      */
@@ -34,6 +36,7 @@ class PinnedTabs
             self::BUDGET_ACCOUNTS,
             self::ACTIVITY,
             self::EMAILS,
+            self::TAT_REPORT,
         ];
     }
 

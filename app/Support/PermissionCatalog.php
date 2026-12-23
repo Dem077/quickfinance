@@ -150,6 +150,10 @@ class PermissionCatalog
             'label' => 'TAT & holidays',
             'prefixes' => ['update'],
         ],
+        'tat::report' => [
+            'label' => 'TAT report',
+            'prefixes' => ['view_any'],
+        ],
     ];
 
     /**

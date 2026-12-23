@@ -1,6 +1,9 @@
 <?php
 
+use App\Actions\PurchaseOrders\CreatePurchaseOrder;
+use App\Actions\PurchaseOrders\DeletePurchaseOrder;
 use App\Actions\PurchaseRequests\ApprovePurchaseRequestByHod;
+use App\Actions\PurchaseRequests\ClosePurchaseRequest;
 use App\Actions\PurchaseRequests\SendPurchaseRequestBackToDraft;
 use App\Enums\AdvanceFormStatus;
 use App\Enums\PettyCashStatus;
@@ -9,9 +12,11 @@ use App\Enums\PurchaseRequestsStatus;
 use App\Models\AdvanceForm;
 use App\Models\Departments;
 use App\Models\Holiday;
+use App\Models\Item;
 use App\Models\PettyCashReimbursment;
 use App\Models\PurchaseOrders;
 use App\Models\PurchaseRequests;
+use App\Models\SubBudgetAccounts;
 use App\Models\TatLimit;
 use App\Models\User;
 use App\Models\Vendors;
@@ -141,6 +146,65 @@ it('times purchase orders, petty cash and advance forms', function (Closure $mak
         AdvanceFormStatus::DMD_MD_Approved,
     ],
 ]);
+
+it('stops the MD / DMD approved clock only while every item is on a procure record', function () {
+    Mail::fake();
+    $this->travelTo('2027-01-03 10:00');
+    $budgetAccountId = SubBudgetAccounts::factory()->create()->id;
+    $items = Item::factory()->count(2)->create();
+    [$pr, $otherPr] = collect([$items, $items->take(1)])->map(function ($prItems) use ($budgetAccountId) {
+        $pr = tatPurchaseRequest();
+        $prItems->each(fn (Item $item) => $pr->purchaseRequestDetails()->create([
+            'item_id' => $item->id, 'unit' => 'PCS', 'amount' => 1, 'est_cost' => 10, 'budget_account_id' => $budgetAccountId,
+        ]));
+        $pr->update(['status' => PurchaseRequestsStatus::MD_DMD_Approved]);
+
+        return $pr;
+    });
+    $procure = fn (Item $item) => CreatePurchaseOrder::run([
+        'vendor_id' => Vendors::factory()->create()->id, 'po_no' => 'PO/TEST/'.$item->id, 'date' => '2027-01-05',
+        'pr_id' => $pr->id, 'payment_method' => 'purchase_order',
+        'details' => [[
+            'itemcode' => $item->item_code, 'unit_measure' => 'PCS', 'qty' => 1, 'unit_price' => 10,
+            'tax_amount' => 0, 'amount' => 10, 'budget_account_id' => $budgetAccountId,
+        ]],
+    ]);
+    $isWaiting = fn (PurchaseRequests $request): bool => $request->fresh()->currentStatusPeriod !== null;
+
+    $this->travelTo('2027-01-04 10:00');
+    $firstOrder = $procure($items[0]);
+    expect($isWaiting($pr))->toBeTrue();
+
+    $this->travelTo('2027-01-05 10:00');
+    $secondOrder = $procure($items[1]);
+    expect($isWaiting($pr))->toBeFalse()
+        ->and($pr->fresh()->statusTimeline()[0])->toMatchArray(['ended_on' => '2027-01-05', 'days_taken' => 2]);
+
+    $secondOrder->purchaseOrderDetails->first()->delete();
+    expect($isWaiting($pr))->toBeTrue()
+        ->and($pr->fresh()->statusPeriods)->toHaveCount(1)
+        ->and($pr->fresh()->currentStatusPeriod->started_at->toDateString())->toBe('2027-01-03');
+
+    $firstOrder->update(['pr_id' => $otherPr->id]);
+    expect($isWaiting($otherPr))->toBeFalse();
+
+    DeletePurchaseOrder::run($firstOrder);
+    expect($isWaiting($otherPr))->toBeTrue();
+});
+
+it('stops the running clock when a purchase request is closed manually', function () {
+    Mail::fake();
+    $this->travelTo('2027-01-03 10:00');
+    $pr = tatPurchaseRequest();
+    $pr->update(['status' => PurchaseRequestsStatus::MD_DMD_Approved]);
+
+    $this->travelTo('2027-01-05 10:00');
+    $pr = ClosePurchaseRequest::run($pr, User::factory()->create()->id);
+
+    expect($pr->currentStatusPeriod)->toBeNull()
+        ->and($pr->statusTimeline())->toHaveCount(1)
+        ->and($pr->statusTimeline()[0])->toMatchArray(['ended_on' => '2027-01-05', 'days_taken' => 2]);
+});
 
 it('removes the periods with the record', function () {
     Mail::fake();

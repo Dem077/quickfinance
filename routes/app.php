@@ -21,6 +21,7 @@ use App\Http\Controllers\App\PurchaseRequestController;
 use App\Http\Controllers\App\ReportController;
 use App\Http\Controllers\App\RoleController;
 use App\Http\Controllers\App\TatController;
+use App\Http\Controllers\App\TatReportController;
 use App\Http\Controllers\App\UiPreferenceController;
 use App\Http\Controllers\App\UserController;
 use App\Http\Controllers\App\VendorController;
@@ -76,6 +77,7 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::put('tat', [TatController::class, 'update'])->name('tat.update');
         Route::post('tat/holidays', [TatController::class, 'storeHoliday'])->name('tat.holidays.store');
         Route::delete('tat/holidays/{holiday}', [TatController::class, 'destroyHoliday'])->name('tat.holidays.destroy');
+        Route::get('tat-report', [TatReportController::class, 'index'])->name('tat-report.index');
 
         Route::get('budget-accounts', [BudgetAccountController::class, 'index'])->name('budget-accounts.index');
         Route::get('budget-accounts/create', [BudgetAccountController::class, 'create'])->name('budget-accounts.create');

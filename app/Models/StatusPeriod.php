@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Tat;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
@@ -28,6 +29,32 @@ class StatusPeriod extends Model
     public function subject(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Still waiting and past the current limit: the query form of isLate().
+     */
+    public function scopeOverdue(Builder $query): Builder
+    {
+        return $query->whereNull('ended_at')->where(function (Builder $query): void {
+            $query->whereRaw('1 = 0');
+
+            foreach (Tat::FORMS as $form => $config) {
+                foreach (array_keys($config['statuses']) as $status) {
+                    if (($limit = Tat::limit($form, $status)) !== null) {
+                        $query->orWhere(fn (Builder $query) => $query
+                            ->where('subject_type', $form)
+                            ->where('status', $status)
+                            ->where('started_at', '<', Tat::overdueIfStartedBefore($limit)));
+                    }
+                }
+            }
+        });
+    }
+
+    public function scopeCompletedLate(Builder $query): Builder
+    {
+        return $query->whereNotNull('ended_at')->whereColumn('days_taken', '>', 'limit_days');
     }
 
     /**

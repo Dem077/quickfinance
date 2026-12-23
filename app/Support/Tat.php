@@ -13,7 +13,7 @@ use Carbon\CarbonInterface;
 class Tat
 {
     /**
-     * Statuses that wait for someone to act, and who that is. Other statuses are never timed.
+     * Statuses that wait for someone to act, and what they wait for. Other statuses are never timed.
      *
      * @var array<class-string, array{label: string, statuses: array<string, string>}>
      */
@@ -21,10 +21,10 @@ class Tat
         PurchaseRequests::class => [
             'label' => 'Purchase requests',
             'statuses' => [
-                'submitted' => 'Department HOD',
-                'hod_approved' => 'Finance',
-                'approved' => 'MD / DMD',
-                'md_dmd_approved' => 'Procurement, until closed',
+                'submitted' => 'Department HOD approval',
+                'hod_approved' => 'Finance approval',
+                'approved' => 'MD / DMD approval',
+                'md_dmd_approved' => 'Procurement of all items',
             ],
         ],
         PurchaseOrders::class => [
@@ -37,15 +37,15 @@ class Tat
         PettyCashReimbursment::class => [
             'label' => 'Petty cash',
             'statuses' => [
-                'submited' => 'Department HOD',
-                'dep_approved' => 'Finance',
+                'submited' => 'Department HOD approval',
+                'dep_approved' => 'Finance approval',
             ],
         ],
         AdvanceForm::class => [
             'label' => 'Advance forms',
             'statuses' => [
-                'submitted' => 'Department HOD',
-                'hod_approved' => 'MD / DMD',
+                'submitted' => 'Department HOD approval',
+                'hod_approved' => 'MD / DMD approval',
             ],
         ],
     ];
@@ -79,6 +79,22 @@ class Tat
         while ($days > 0) {
             $date = $date->addDay();
             $days -= self::isWorkingDay($date) ? 1 : 0;
+        }
+
+        return $date;
+    }
+
+    /**
+     * Walks back from today to the day that makes one working day more than the limit.
+     */
+    public static function overdueIfStartedBefore(int $days): CarbonInterface
+    {
+        $date = today()->toImmutable();
+        $remaining = $days + (self::isWorkingDay($date) ? 0 : 1);
+
+        while ($remaining > 0) {
+            $date = $date->subDay();
+            $remaining -= self::isWorkingDay($date) ? 1 : 0;
         }
 
         return $date;
