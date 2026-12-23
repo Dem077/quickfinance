@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AdvanceFormStatus;
 use App\Models\Concerns\LogsModelActivity;
+use App\Models\Concerns\TracksStatusTat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class AdvanceForm extends Model
 {
     use LogsModelActivity;
+    use TracksStatusTat;
 
     protected $fillable = [
         'qoation_no',

@@ -1,5 +1,6 @@
 <script setup>
 import AppLayout from '../../Layouts/AppLayout.vue';
+import UiTatBadge from '../../Components/UiTatBadge.vue';
 import UiDateRangePicker from '../../Components/UiDateRangePicker.vue';
 import UiIndexTabs from '../../Components/UiIndexTabs.vue';
 import { Link, router } from '@inertiajs/vue3';
@@ -412,6 +413,10 @@ const runCardAction = (row, action) => {
                     </p>
 
                     <dl class="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                        <div v-if="row.tat" class="flex items-center justify-between gap-3">
+                            <dt class="shrink-0 text-slate-400">TAT</dt>
+                            <dd><UiTatBadge :tat="row.tat" /></dd>
+                        </div>
                         <div class="flex items-baseline justify-between gap-3">
                             <dt class="shrink-0 text-slate-400">Date</dt>
                             <dd class="tabular-nums text-right text-slate-700 dark:text-slate-300">

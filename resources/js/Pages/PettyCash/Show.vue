@@ -1,5 +1,7 @@
 <script setup>
 import AppLayout from '../../Layouts/AppLayout.vue';
+import UiStatusTimeline from '../../Components/UiStatusTimeline.vue';
+import UiTatBadge from '../../Components/UiTatBadge.vue';
 import UiDateInput from '../../Components/UiDateInput.vue';
 import UiSearchableSelect from '../../Components/UiSearchableSelect.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
@@ -383,6 +385,7 @@ const destroyRecord = () => {
                 <div class="min-w-0 space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <span :class="badgeClass">{{ reimbursment.status_label }}</span>
+                        <UiTatBadge :tat="reimbursment.tat" />
                         <span class="text-sm text-slate-500">
                             {{ lineCount }} item{{ lineCount === 1 ? '' : 's' }} · MVR {{ formatMoney(reimbursment.total_amount) }}
                         </span>
@@ -646,6 +649,8 @@ const destroyRecord = () => {
                     </table>
                 </div>
             </section>
+
+            <UiStatusTimeline :periods="reimbursment.timeline" />
         </div>
 
         <Teleport to="body">

@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Enums\PurchaseOrderStatus;
 use App\Models\PurchaseOrders;
+use App\Models\PurchaseRequests;
 
 class PurchaseOrdersObserver
 {
@@ -12,6 +13,11 @@ class PurchaseOrdersObserver
      */
     public function updated(PurchaseOrders $purchaseOrders): void
     {
+        if ($purchaseOrders->wasChanged('pr_id')) {
+            PurchaseRequests::query()->find($purchaseOrders->getOriginal('pr_id'))?->syncProcurementTat();
+            PurchaseRequests::query()->find($purchaseOrders->pr_id)?->syncProcurementTat();
+        }
+
         if (! $purchaseOrders->wasChanged('status')) {
             return;
         }
@@ -46,7 +52,7 @@ class PurchaseOrdersObserver
 
     public function deleted(PurchaseOrders $purchaseOrders): void
     {
-        //
+        PurchaseRequests::query()->find($purchaseOrders->pr_id)?->syncProcurementTat();
     }
 
     public function restored(PurchaseOrders $purchaseOrders): void

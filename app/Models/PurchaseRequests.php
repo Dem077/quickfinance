@@ -6,6 +6,7 @@ use App\Enums\PurchaseOrderStatus;
 use App\Enums\PurchaseRequestsStatus;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\ScopesPurchaseRequests;
+use App\Models\Concerns\TracksStatusTat;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ class PurchaseRequests extends Model
 {
     use LogsModelActivity;
     use ScopesPurchaseRequests;
+    use TracksStatusTat;
 
     protected $fillable = [
         'pr_no',
@@ -94,6 +96,46 @@ class PurchaseRequests extends Model
     public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrders::class, 'pr_id');
+    }
+
+    /**
+     * MD / DMD approved PRs wait for procurement until every item is on a procure record.
+     */
+    public function syncProcurementTat(): void
+    {
+        if ($this->status !== PurchaseRequestsStatus::MD_DMD_Approved) {
+            return;
+        }
+
+        $period = $this->statusPeriods()->where('status', $this->status->value)->get()->last();
+
+        if ($this->isFullyProcured()) {
+            if ($period && ! $period->ended_at) {
+                $period->finish();
+            }
+
+            return;
+        }
+
+        // An item is no longer on a procure record: resume waiting from the original approval.
+        $period
+            ? $period->update(['ended_at' => null, 'limit_days' => null, 'days_taken' => null])
+            : $this->startStatusPeriod();
+    }
+
+    /**
+     * Reads the procure lines because is_utilized is not updated when a record moves to another PR.
+     */
+    private function isFullyProcured(): bool
+    {
+        $procuredItemCodes = PurchaseOrderDetails::query()
+            ->whereIn('po_id', $this->purchaseOrders()->select('id'))
+            ->select('itemcode');
+
+        return $this->purchaseRequestDetails()->exists()
+            && $this->purchaseRequestDetails()
+                ->whereDoesntHave('items', fn ($query) => $query->whereIn('item_code', $procuredItemCodes))
+                ->doesntExist();
     }
 
     public function openPurchaseOrdersForClose(): Collection

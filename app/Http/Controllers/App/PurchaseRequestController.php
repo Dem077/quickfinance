@@ -78,7 +78,7 @@ class PurchaseRequestController extends Controller
 
         $records = PurchaseRequests::query()
             ->visibleTo($user)
-            ->with(['user.department.user', 'project'])
+            ->with(['user.department.user', 'project', 'currentStatusPeriod'])
             ->withSum('purchaseRequestDetails as total_est_cost', 'est_cost')
             ->tap(fn ($query) => PurchaseRequestStatusTabs::apply($query, $user, $tab))
             ->when($search !== '', function ($query) use ($search): void {
@@ -144,7 +144,6 @@ class PurchaseRequestController extends Controller
         ]);
     }
 
-
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', PurchaseRequests::class);
@@ -184,13 +183,15 @@ class PurchaseRequestController extends Controller
             'hodapprovedby',
             'approvedby',
             'mdDmdApprovedBy',
+            'currentStatusPeriod',
+            'statusPeriods',
         ]);
 
         $user = $request->user();
         $status = $purchaseRequest->status;
         $actions = $this->workflowActions($purchaseRequest, $user);
 
-        $openPos = $purchaseRequest->openPurchaseOrdersForClose()            ->map(fn ($po) => [
+        $openPos = $purchaseRequest->openPurchaseOrdersForClose()->map(fn ($po) => [
             'po_id' => $po->id,
             'po_no' => $po->displayNumber(),
             'grn_number' => $po->grn_number,
@@ -571,6 +572,7 @@ class PurchaseRequestController extends Controller
             'project' => $pr->project?->name,
             'status' => $pr->status?->value,
             'status_label' => $pr->status?->getLabel(),
+            'tat' => $pr->tatSummary(),
             'total_est_cost' => (float) ($pr->total_est_cost ?? 0),
             'actions' => $this->workflowActions($pr, $user),
         ];
@@ -702,6 +704,8 @@ class PurchaseRequestController extends Controller
             'purpose' => $pr->purpose,
             'status' => $pr->status?->value,
             'status_label' => $pr->status?->getLabel(),
+            'tat' => $pr->tatSummary(),
+            'timeline' => $pr->statusTimeline(),
             'cancel_remark' => $pr->cancel_remark,
             'user' => $pr->user?->name,
             'department' => $pr->user?->department?->name,

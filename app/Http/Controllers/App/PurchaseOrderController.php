@@ -116,7 +116,7 @@ class PurchaseOrderController extends Controller
         ];
 
         $orders = $baseQuery()
-            ->with(['vendor', 'purchaseRequest', 'advanceForm.user.department.user', 'purchaseOrderDetails'])
+            ->with(['vendor', 'purchaseRequest', 'advanceForm.user.department.user', 'advanceForm.currentStatusPeriod', 'purchaseOrderDetails', 'currentStatusPeriod'])
             ->when($tab !== 'all', fn ($query) => $query->where('status', $tab))
             ->orderBy($sortColumn, $sortDirection)
             ->when($sortColumn !== 'id', fn ($query) => $query->orderByDesc('id'))
@@ -199,6 +199,10 @@ class PurchaseOrderController extends Controller
             'advanceForm.user.department.user',
             'advanceForm.hodApprovedBy',
             'advanceForm.mdDmdApprovedBy',
+            'advanceForm.currentStatusPeriod',
+            'advanceForm.statusPeriods',
+            'currentStatusPeriod',
+            'statusPeriods',
         ]);
 
         $user = $request->user();
@@ -611,6 +615,8 @@ class PurchaseOrderController extends Controller
             'is_advance_form_required' => (bool) $order->is_advance_form_required,
             'advance_form_status' => $order->advanceForm?->status?->value,
             'advance_form_status_label' => $order->advanceForm?->status?->getLabel(),
+            'advance_form_tat' => $order->advanceForm?->tatSummary(),
+            'tat' => $order->tatSummary(),
             'advance_form_pdf_url' => $order->advance_form_id
                 ? route('purchase-orders.advance-form.download', $order)
                 : null,
@@ -643,6 +649,8 @@ class PurchaseOrderController extends Controller
             'grn_number' => $order->grn_number,
             'status' => $order->status?->value,
             'status_label' => $order->status?->getLabel(),
+            'tat' => $order->tatSummary(),
+            'timeline' => $order->statusTimeline(),
             'payment_method' => $order->payment_method,
             'payment_method_label' => $order->payment_method === 'purchase_order' ? 'Purchase Order' : 'Petty Cash',
             'is_advance_form_required' => (bool) $order->is_advance_form_required,
@@ -671,6 +679,8 @@ class PurchaseOrderController extends Controller
                 'balance_amount' => $order->advanceForm->balance_amount,
                 'status' => $order->advanceForm->status?->value,
                 'status_label' => $order->advanceForm->status?->getLabel(),
+                'tat' => $order->advanceForm->tatSummary(),
+                'timeline' => $order->advanceForm->statusTimeline(),
                 'generated_by' => $order->advanceForm->user?->name,
                 'hod_approved_by' => $order->advanceForm->hodApprovedBy?->name,
                 'md_dmd_approved_by' => $order->advanceForm->mdDmdApprovedBy?->name,

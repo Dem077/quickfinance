@@ -1,5 +1,7 @@
 <script setup>
 import AppLayout from '../../Layouts/AppLayout.vue';
+import UiStatusTimeline from '../../Components/UiStatusTimeline.vue';
+import UiTatBadge from '../../Components/UiTatBadge.vue';
 import UiAuditLink from '../../Components/UiAuditLink.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
@@ -352,6 +354,7 @@ watch(() => editLineForm.gst, () => {
                 <div class="min-w-0 space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <span :class="badgeClass">{{ order.status_label }}</span>
+                        <UiTatBadge :tat="order.tat" />
                         <span class="ui-badge-neutral">{{ order.payment_method_label }}</span>
                         <span v-if="order.grn_number" class="ui-badge-brand">
                             GRN {{ order.grn_number }}
@@ -517,7 +520,7 @@ watch(() => editLineForm.gst, () => {
                         </div>
                         <div class="border-b border-slate-100 px-4 py-3.5 text-sm dark:border-slate-800 sm:px-5">
                             <dt class="text-xs text-slate-500">Status</dt>
-                            <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">{{ order.advance_form.status_label }}</dd>
+                            <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">{{ order.advance_form.status_label }} <UiTatBadge :tat="order.advance_form.tat" /></dd>
                         </div>
                         <div class="border-b border-slate-100 px-4 py-3.5 text-sm dark:border-slate-800 sm:px-5">
                             <dt class="text-xs text-slate-500">Quotation no</dt>
@@ -629,6 +632,14 @@ watch(() => editLineForm.gst, () => {
                     </table>
                 </div>
             </section>
+
+            <UiStatusTimeline :periods="order.timeline" />
+
+            <UiStatusTimeline
+                v-if="order.advance_form"
+                title="Advance form: time spent per status"
+                :periods="order.advance_form.timeline"
+            />
         </div>
 
         <!-- Close (GRN) modal -->

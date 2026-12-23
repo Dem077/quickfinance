@@ -1,10 +1,8 @@
 <?php
 
 use App\Http\Controllers\App\ActivityController;
-use App\Http\Controllers\App\EmailLogController;
-use App\Http\Controllers\App\UiPreferenceController;
-use App\Http\Controllers\App\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\App\AssetManagementController;
+use App\Http\Controllers\App\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\App\BudgetAccountController;
 use App\Http\Controllers\App\BudgetTransactionHistoryController;
 use App\Http\Controllers\App\BudgetTransferController;
@@ -12,6 +10,7 @@ use App\Http\Controllers\App\ChartController;
 use App\Http\Controllers\App\ComingSoonController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\DepartmentController;
+use App\Http\Controllers\App\EmailLogController;
 use App\Http\Controllers\App\ItemController;
 use App\Http\Controllers\App\LocationController;
 use App\Http\Controllers\App\PettyCashReimbursmentController;
@@ -21,6 +20,9 @@ use App\Http\Controllers\App\PurchaseOrderController;
 use App\Http\Controllers\App\PurchaseRequestController;
 use App\Http\Controllers\App\ReportController;
 use App\Http\Controllers\App\RoleController;
+use App\Http\Controllers\App\TatController;
+use App\Http\Controllers\App\TatReportController;
+use App\Http\Controllers\App\UiPreferenceController;
 use App\Http\Controllers\App\UserController;
 use App\Http\Controllers\App\VendorController;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +72,12 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::post('users/{user}/hod', [UserController::class, 'associateHod'])->name('users.hod.associate');
         Route::delete('users/{user}/hod/{department}', [UserController::class, 'dissociateHod'])->name('users.hod.dissociate');
         Route::delete('users/{user}/hod-bulk', [UserController::class, 'dissociateHodMany'])->name('users.hod.dissociate-many');
+
+        Route::get('tat', [TatController::class, 'index'])->name('tat.index');
+        Route::put('tat', [TatController::class, 'update'])->name('tat.update');
+        Route::post('tat/holidays', [TatController::class, 'storeHoliday'])->name('tat.holidays.store');
+        Route::delete('tat/holidays/{holiday}', [TatController::class, 'destroyHoliday'])->name('tat.holidays.destroy');
+        Route::get('tat-report', [TatReportController::class, 'index'])->name('tat-report.index');
 
         Route::get('budget-accounts', [BudgetAccountController::class, 'index'])->name('budget-accounts.index');
         Route::get('budget-accounts/create', [BudgetAccountController::class, 'create'])->name('budget-accounts.create');

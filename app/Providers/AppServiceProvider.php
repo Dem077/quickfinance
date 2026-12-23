@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Models\AdvanceForm;
 use App\Models\ChartTemplate;
 use App\Models\EmailLog;
+use App\Models\PurchaseOrderDetails;
 use App\Models\PurchaseOrders;
 use App\Models\PurchaseRequestDetails;
 use App\Models\PurchaseRequests;
 use App\Observers\AdvanceFormObserver;
+use App\Observers\PurchaseOrderDetailsObserver;
 use App\Observers\PurchaseOrdersObserver;
 use App\Observers\PurchaseRequestDetailsObserver;
 use App\Observers\PurchaseRequestsObserver;
@@ -54,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
         PurchaseRequestDetails::observe(PurchaseRequestDetailsObserver::class);
         PurchaseRequests::observe(PurchaseRequestsObserver::class);
         PurchaseOrders::observe(PurchaseOrdersObserver::class);
+        PurchaseOrderDetails::observe(PurchaseOrderDetailsObserver::class);
         AdvanceForm::observe(AdvanceFormObserver::class);
 
         Event::listen(Login::class, function (Login $event): void {

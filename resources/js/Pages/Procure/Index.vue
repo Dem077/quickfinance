@@ -1,5 +1,6 @@
 <script setup>
 import AppLayout from '../../Layouts/AppLayout.vue';
+import UiTatBadge from '../../Components/UiTatBadge.vue';
 import UiAuditLink from '../../Components/UiAuditLink.vue';
 import UiDateRangePicker from '../../Components/UiDateRangePicker.vue';
 import UiIndexTabs from '../../Components/UiIndexTabs.vue';
@@ -524,6 +525,10 @@ const submitAdvanceGenerate = () => {
                     </p>
 
                     <dl class="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                        <div v-if="row.tat" class="flex items-center justify-between gap-3">
+                            <dt class="shrink-0 text-slate-400">TAT</dt>
+                            <dd><UiTatBadge :tat="row.tat" /></dd>
+                        </div>
                         <div class="flex items-baseline justify-between gap-3">
                             <dt class="shrink-0 text-slate-400">Vendor</dt>
                             <dd class="truncate text-right font-medium text-slate-700 dark:text-slate-200">
@@ -546,6 +551,7 @@ const submitAdvanceGenerate = () => {
                             <dt class="shrink-0 text-slate-400">Advance</dt>
                             <dd class="truncate text-right text-slate-700 dark:text-slate-300">
                                 {{ row.advance_form_status_label }}
+                                <UiTatBadge :tat="row.advance_form_tat" class="ml-1" />
                             </dd>
                         </div>
                         <div v-else-if="row.is_advance_form_required" class="flex items-baseline justify-between gap-3">

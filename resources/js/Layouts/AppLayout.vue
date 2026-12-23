@@ -105,6 +105,7 @@ const navGroups = computed(() =>
             label: 'Reports',
             items: [
                 { label: 'Report Templates', href: route('app.reports.index'), icon: icon.report, show: can('view_any_report'), match: (url) => url.startsWith('/app/reports') },
+                { label: 'TAT Report', href: route('app.tat-report.index'), icon: icon.history, show: can('view_any_tat::report'), match: (url) => url.startsWith('/app/tat-report') },
                 { label: 'Dashboard Charts', href: route('app.charts.index'), icon: icon.chart, show: can('view_any_chart'), match: (url) => url.startsWith('/app/charts') },
                 { label: 'Activity', href: route('app.activity.index'), icon: icon.activity, show: can('view_any_activity'), match: (url) => url.startsWith('/app/activity') },
                 { label: 'Email Status', href: route('app.emails.index'), icon: icon.email, show: can('view_any_email::log'), match: (url) => url.startsWith('/app/emails') },
@@ -127,6 +128,7 @@ const navGroups = computed(() =>
             items: [
                 { label: 'Users', href: route('app.users.index'), icon: icon.user, show: can('view_any_user'), match: (url) => url.startsWith('/app/users') },
                 { label: 'Roles', href: route('app.roles.index'), icon: icon.role, show: can('view_any_role'), match: (url) => url.startsWith('/app/roles') },
+                { label: 'TAT & Holidays', href: route('app.tat.index'), icon: icon.history, show: can('update_tat::setting'), match: (url) => url === '/app/tat' },
                 { label: 'Profile', href: route('app.profile'), icon: icon.profile, show: true, match: (url) => url.startsWith('/app/profile') },
             ].filter((item) => item.show),
         },
